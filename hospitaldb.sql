@@ -112,3 +112,18 @@ on p.patient_id = a.patient_id
           t.description,
           doctor,
           patient;
+
+
+
+--find total treatment cost per patient
+
+SELECT * FROM treatments;
+SELECT * FROM appointments;
+SELECT * FROM patients;
+
+
+SELECT t.treatment_id,p.first_name AS patient_name, SUM(t.cost) AS total_cost
+FROM appointments a 
+LEFT JOIN treatments t ON a.appointment_id=t.appointment_id
+LEFT JOIN patients p ON p.patient_id=a.patient_id
+GROUP BY 1,2;
