@@ -81,3 +81,34 @@ on a.doctor_id = d.doctor_id
           d.first_name,
           d.last_name
  order by qty;
+
+
+
+--show all treatments with patient name and doctor name
+select *
+  from treatments;
+select *
+  from appointments;
+
+
+select t.treatment_type,
+       treatment_id,
+       t.description,
+       d.first_name
+       || ' '
+       || d.last_name as doctor,
+       p.first_name
+       || ' '
+       || p.last_name as patient
+  from treatments t
+  left join appointments a
+on t.appointment_id = t.appointment_id
+  left join doctors d
+on d.doctor_id = a.doctor_id
+  left join patients p
+on p.patient_id = a.patient_id
+ group by t.treatment_type,
+          treatment_id,
+          t.description,
+          doctor,
+          patient;
