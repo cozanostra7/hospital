@@ -1,64 +1,83 @@
 -- Patients
-CREATE TABLE patients (
-    patient_id VARCHAR PRIMARY KEY,
-    first_name VARCHAR,
-    last_name VARCHAR,
-    gender VARCHAR,
-    date_of_birth DATE,
-    contact_number VARCHAR,         
-    address VARCHAR,
-    registration_date DATE,
-    insurance_provider VARCHAR,
-    insurance_number VARCHAR,
-    email VARCHAR
+create table patients (
+   patient_id         varchar primary key,
+   first_name         varchar,
+   last_name          varchar,
+   gender             varchar,
+   date_of_birth      date,
+   contact_number     varchar,
+   address            varchar,
+   registration_date  date,
+   insurance_provider varchar,
+   insurance_number   varchar,
+   email              varchar
 );
 
 -- Doctors
-CREATE TABLE doctors (
-    doctor_id VARCHAR PRIMARY KEY,
-    first_name VARCHAR,
-    last_name VARCHAR,
-    specialization VARCHAR,
-    phone_number VARCHAR,
-    years_experience INT,
-    hospital_branch VARCHAR,
-    email VARCHAR
+create table doctors (
+   doctor_id        varchar primary key,
+   first_name       varchar,
+   last_name        varchar,
+   specialization   varchar,
+   phone_number     varchar,
+   years_experience int,
+   hospital_branch  varchar,
+   email            varchar
 );
 
 -- Appointments
-CREATE TABLE appointments (
-    appointment_id VARCHAR PRIMARY KEY,
-    patient_id VARCHAR,
-    doctor_id VARCHAR,
-    appointment_date DATE,
-    appointment_time TIME,
-    reason_for_visit VARCHAR,
-    status VARCHAR,
-    FOREIGN KEY (patient_id) REFERENCES patients(patient_id),
-    FOREIGN KEY (doctor_id) REFERENCES doctors(doctor_id)
+create table appointments (
+   appointment_id   varchar primary key,
+   patient_id       varchar,
+   doctor_id        varchar,
+   appointment_date date,
+   appointment_time time,
+   reason_for_visit varchar,
+   status           varchar,
+   foreign key ( patient_id )
+      references patients ( patient_id ),
+   foreign key ( doctor_id )
+      references doctors ( doctor_id )
 );
 
 -- Treatments
-CREATE TABLE treatments (
-    treatment_id VARCHAR PRIMARY KEY,
-    appointment_id VARCHAR,
-    treatment_type VARCHAR,
-    description VARCHAR,
-    cost FLOAT,
-    treatment_date DATE,
-    FOREIGN KEY (appointment_id) REFERENCES appointments(appointment_id)
+create table treatments (
+   treatment_id   varchar primary key,
+   appointment_id varchar,
+   treatment_type varchar,
+   description    varchar,
+   cost           float,
+   treatment_date date,
+   foreign key ( appointment_id )
+      references appointments ( appointment_id )
 );
 
 -- Billing
-CREATE TABLE billing (
-    bill_id VARCHAR PRIMARY KEY,
-    patient_id VARCHAR,
-    treatment_id VARCHAR,
-    bill_date DATE,
-    amount FLOAT,
-    payment_method VARCHAR,
-    payment_status VARCHAR,
-    FOREIGN KEY (patient_id) REFERENCES patients(patient_id),
-    FOREIGN KEY (treatment_id) REFERENCES treatments(treatment_id)
+create table billing (
+   bill_id        varchar primary key,
+   patient_id     varchar,
+   treatment_id   varchar,
+   bill_date      date,
+   amount         float,
+   payment_method varchar,
+   payment_status varchar,
+   foreign key ( patient_id )
+      references patients ( patient_id ),
+   foreign key ( treatment_id )
+      references treatments ( treatment_id )
 );
 
+-- Count total number of appointments per doctor
+
+select d.doctor_id,
+       first_name
+       || ' '
+       || d.last_name as doctor,
+       count(a.appointment_id) as qty
+  from appointments a
+  left join doctors d
+on a.doctor_id = d.doctor_id
+ group by d.doctor_id,
+          d.first_name,
+          d.last_name
+ order by qty;
