@@ -117,13 +117,32 @@ on p.patient_id = a.patient_id
 
 --find total treatment cost per patient
 
-SELECT * FROM treatments;
-SELECT * FROM appointments;
-SELECT * FROM patients;
+select *
+  from treatments;
+select *
+  from appointments;
+select *
+  from patients;
 
 
-SELECT t.treatment_id,p.first_name AS patient_name, SUM(t.cost) AS total_cost
-FROM appointments a 
-LEFT JOIN treatments t ON a.appointment_id=t.appointment_id
-LEFT JOIN patients p ON p.patient_id=a.patient_id
-GROUP BY 1,2;
+select t.treatment_id,
+       p.first_name as patient_name,
+       sum(t.cost) as total_cost
+  from appointments a
+  left join treatments t
+on a.appointment_id = t.appointment_id
+  left join patients p
+on p.patient_id = a.patient_id
+ group by 1,
+          2;
+
+
+
+-- Count the number of appointments per hospital branch
+
+select d.hospital_branch,
+       count(a.appointment_id) as qty_of_app_per_branch
+  from appointments a
+  left join doctors d
+on a.doctor_id = d.doctor_id
+ group by 1;
